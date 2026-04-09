@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nikolai Burov <nikolai.burov@jolla.com>
+Date: Wed, 8 Apr 2026 11:18:28 +0000
+Subject: [PATCH] Update the widget state more often
+
+Send the surrounding text and cursor position to the server whenever the
+text changes or the cursor is moved.
+---
+ .../client-gtk/client-imcontext-gtk.c         | 31 ++++++++++++++++++-
+ 1 file changed, 30 insertions(+), 1 deletion(-)
+
+diff --git a/gtk-input-context/client-gtk/client-imcontext-gtk.c b/gtk-input-context/client-gtk/client-imcontext-gtk.c
+index e26ce3777623e415cd7d3b7740de2c4c215c6475..cf74fe977e3511d0c3a144d28d4bca8bb1adb800 100644
+--- a/gtk-input-context/client-gtk/client-imcontext-gtk.c
++++ b/gtk-input-context/client-gtk/client-imcontext-gtk.c
+@@ -514,6 +514,15 @@ maliit_im_context_reset(GtkIMContext *context)
+         g_free(commit_string);
+     }
+ 
++    /* Update surrounding text state */
++    maliit_im_context_update_widget_info(im_context);
++    maliit_server_call_update_widget_information(get_server(im_context),
++                                                 im_context->widget_state,
++                                                 FALSE,
++                                                 NULL,
++                                                 NULL,
++                                                 NULL);
++
+     if (!maliit_server_call_reset_sync(get_server(im_context), NULL, &error)) {
+         g_warning("Unable to reset: %s", error->message);
+         g_clear_error(&error);
+@@ -610,10 +619,20 @@ maliit_im_context_set_cursor_location(GtkIMContext *context, GdkRectangle *area)
+ 
+     im_context->cursor_location = *area;
+ 
+-    // TODO: call updateWidgetInformation?
+     //The cursor location from GTK widget is simillar to ImMicroFocus info of a QWidget
+     //Thus we might need to update Qt::ImMicroFocus info according to this.
+     //But MEEGO IM seems not using this info at all
++
++    if (im_context->focus_state) {
++        /* Update surrounding text state */
++        maliit_im_context_update_widget_info(im_context);
++        maliit_server_call_update_widget_information(get_server(im_context),
++                                                     im_context->widget_state,
++                                                     FALSE,
++                                                     NULL,
++                                                     NULL,
++                                                     NULL);
++    }
+ }
+ 
+ /* Update the widget_state map with current information about the widget. */
+@@ -734,6 +753,16 @@ maliit_im_context_commit_string(MaliitContext *obj,
+         g_signal_emit_by_name(focused_im_context, "preedit-changed");
+         g_signal_emit_by_name(focused_im_context, "commit", string);
+         maliit_context_complete_commit_string(obj, invocation);
++
++        /* Update surrounding text state */
++        maliit_im_context_update_widget_info(focused_im_context);
++        maliit_server_call_update_widget_information(get_server(focused_im_context),
++                                                     focused_im_context->widget_state,
++                                                     FALSE,
++                                                     NULL,
++                                                     NULL,
++                                                     NULL);
++
+         return TRUE;
+     }
+ 

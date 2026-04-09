@@ -1,0 +1,3 @@
+[submodule "inputcontext-gtk"]
+	path = inputcontext-gtk
+	url = https://github.com/maliit/inputcontext-gtk
