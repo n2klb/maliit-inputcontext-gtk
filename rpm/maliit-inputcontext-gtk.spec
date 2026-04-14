@@ -5,9 +5,6 @@ Release:	1
 License:	LGPLv2
 URL:		https://github.com/maliit/inputcontext-gtk/
 Source0:	%{name}-%{version}.tar.bz2
-Patch1:		0001-Update-the-widget-state-more-often.patch
-Patch2:		0002-Use-asynchronous-D-Bus-calls.patch
-Patch3:		0003-Use-keysym-defines-from-GDK-instead-of-X11.patch
 
 BuildRequires:	pkgconfig(gtk+-3.0)
 BuildRequires:	pkgconfig(maliit-glib)
